@@ -1,5 +1,6 @@
 from ninja import NinjaAPI
 
+from accounts.views import router as accounts_router
 from core.views import router as core_router
 
 api_v1 = NinjaAPI(
@@ -11,3 +12,4 @@ api_v1 = NinjaAPI(
 )
 
 api_v1.add_router("/core", core_router)
+api_v1.add_router("/accounts", accounts_router)

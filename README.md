@@ -17,6 +17,7 @@ menisoft_backend/        # project package
     api.py               # NinjaAPI root — mount app routers here
     urls.py              # admin/ + api/v1/ (+ media in DEBUG)
     asgi.py / wsgi.py
+accounts/                # custom User + staff auth API: /api/v1/accounts/login, /refresh, /logout
 core/                    # example app — copy this layout for new apps
     models.py
     schemas.py           # Ninja Schema request/response bodies
