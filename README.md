@@ -17,7 +17,17 @@ menisoft_backend/        # project package
     api.py               # NinjaAPI root — mount app routers here
     urls.py              # admin/ + api/v1/ (+ media in DEBUG)
     asgi.py / wsgi.py
-accounts/                # custom User + staff auth API: /api/v1/accounts/login, /refresh, /logout
+accounts/                # logins (email or phone) with roles + permissions: /api/v1/auth/*, /api/v1/roles
+branches/                # offices: map point, check-in radius, grace minutes
+staff_setup/             # job titles and work types the staff form chooses from
+staff/                   # employees: photo (face), hours, documents, login
+attendance/              # face check-in/out (DeepFace), day status, OTP for off-site check-in
+holiday_calendar/        # office holidays; fetches Tamil Nadu and India government lists
+leaves/                  # leave requests, approvals and the paid-leave policy
+notifications/           # in-app notifications, pushed live over a websocket (channels)
+clients/                 # client companies, their people and client portal logins (/api/v1/portal/*)
+projects/                # projects per client, with a short key (KAV) for issue numbers, and the staff on each
+teams/                   # groups of staff (Development, Design…); a whole team can be added to a project
 core/                    # example app — copy this layout for new apps
     models.py
     schemas.py           # Ninja Schema request/response bodies
@@ -32,7 +42,7 @@ API docs are served at `/api/v1/docs`.
 ## Local development
 
 ```bash
-python -m venv .venv
+python3.12 -m venv .venv   # Django 4.2 and TensorFlow do not run on Python 3.14
 source .venv/bin/activate
 pip install -r requirements.txt
 

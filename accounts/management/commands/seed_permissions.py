@@ -6,31 +6,35 @@ ACTIONS = {'view': 'View', 'add': 'Add', 'edit': 'Edit', 'delete': 'Delete'}
 
 MODULES = {
     'branches': 'Branches',
-    'courses': 'Courses & categories',
-    'batches': 'Batches',
     'staff': 'Staff',
-    'students': 'Students',
-    'playschool': 'Toddler admissions',
-    'settings': 'Job titles & work types',
+    'designations': 'Designations',
+    'work_types': 'Work types',
     'roles': 'Roles',
-    'expenses': 'Expenses & categories',
     'holidays': 'Holidays',
-    'assets': 'Assets',
+    'clients': 'Clients',
+    'projects': 'Projects',
+    'teams': 'Teams',
 }
 
 # code: (module, name)
 EXTRA = {
-    'attendance.view': ('Attendance', 'View everyone'),
+    'attendance.view': ('Attendance', 'View all'),
+    # without view all, both only for the teams they lead
     'attendance.edit': ('Attendance', 'Correct times'),
+    'attendance.otp': ('Attendance', 'Give check-in OTP'),
+    # without it, a team lead still sees their own teams' staff
+    'staff.view': ('Staff', 'View all'),
+    'teams.view': ('Teams', 'View all'),
     'staff.documents': ('Staff', 'See and manage documents'),
     'staff.login': ('Staff', 'Give and remove logins'),
-    'salary.view': ('Salary', 'See salaries and payslips'),
-    'salary.edit': ('Salary', 'Set salaries and change payslips'),
-    'fees.view': ('Fees', 'See fees and payments'),
-    'fees.collect': ('Fees', 'Set the fee on admission and record payments'),
-    'fees.edit': ('Fees', 'Change fees and delete payments'),
+    'clients.login': ('Clients', 'Give and remove portal logins'),
+    'projects.team': ('Projects', 'Add and remove team'),
+    # one policy for the company: it is only seen and changed
+    'leave_policy.view': ('Leave policy', 'View'),
+    'leave_policy.edit': ('Leave policy', 'Edit'),
     # Raising a leave request needs no permission: everyone signed in can ask.
-    'leave_approvals.view': ('Leave approvals', "See everyone's requests"),
+    # A team lead sees their own team's without view all, and decides only those without it.
+    'leave_approvals.view': ('Leave approvals', 'View all'),
     'leave_approvals.approve': ('Leave approvals', 'Approve and reject'),
 }
 

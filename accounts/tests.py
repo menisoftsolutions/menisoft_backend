@@ -322,14 +322,17 @@ class RoleTests(TestCase):
             HTTP_AUTHORIZATION=f'Bearer {token}')
 
     def test_every_endpoint_names_a_permission(self):
-        from sudar_academy_backend.api import api_v1
+        from menisoft_backend.api import api_v1
         for prefix, router in api_v1._routers:
             # anyone signed in: their own leave requests, and their own bell
-            if prefix.strip('/') in ('', 'auth', 'core', 'leave-requests', 'notifications'):
+            if prefix.strip('/') in ('', 'auth', 'core', 'leave-requests', 'notifications', 'portal'):
                 continue
             for path, view in router.path_operations.items():
                 # their own attendance, for anyone with their face, and where they stand
                 if prefix.strip('/') == 'attendance' and path in ('/lookup', '/face', '/address'):
+                    continue
+                # their own projects, for anyone signed in
+                if prefix.strip('/') == 'projects' and path == '/mine':
                     continue
                 for operation in view.operations:
                     guard, = operation.auth_callbacks
@@ -339,43 +342,27 @@ class RoleTests(TestCase):
                     self.assertTrue(guard.codes, f'{operation.methods} {prefix}{path}')
 
     def test_a_role_opens_only_what_it_names(self):
-        viewer = self.person('branches.view')
-        self.assertEqual(self.call(viewer, 'get', 'branches').status_code, 200)
-        res = self.call(viewer, 'post', 'branches', name='Salem', code='S')
+        viewer = self.person('roles.view')
+        self.assertEqual(self.call(viewer, 'get', 'roles').status_code, 200)
+        res = self.call(viewer, 'post', 'roles', name='Tutor')
         self.assertEqual((res.status_code, res.json()['success']), (403, False))
-        for path in ('courses', 'batches', 'staff', 'roles', 'staff-setup/job-titles', 'course-categories'):
-            self.assertEqual(self.call(viewer, 'get', path).status_code, 403, path)
 
         no_role = User.objects.create_user('none@example.com', 'None', PASSWORD)
-        self.assertEqual(self.call(no_role, 'get', 'branches').status_code, 403)
+        self.assertEqual(self.call(no_role, 'get', 'roles').status_code, 403)
         self.assertEqual(self.call(no_role, 'get', 'auth/me').status_code, 200)
 
-    def test_a_page_may_read_the_lists_its_form_chooses_from(self):
-        # the students page filters and chooses by branch, batch and course; expenses by branch
-        students = self.person('students.view')
-        for path in ('branches', 'batches', 'courses'):
-            self.assertEqual(self.call(students, 'get', path).status_code, 200, path)
-        expenses = self.person('expenses.view')
-        self.assertEqual(self.call(expenses, 'get', 'branches').status_code, 200)
-
-        # and only those lists
-        for path in ('staff', 'roles', 'staff-setup/job-titles', 'course-categories'):
-            self.assertEqual(self.call(students, 'get', path).status_code, 403, path)
-        for path in ('batches', 'courses', 'staff', 'students'):
-            self.assertEqual(self.call(expenses, 'get', path).status_code, 403, path)
-
     def test_me_lists_permissions(self):
-        data = self.call(self.person('branches.view'), 'get', 'auth/me').json()['data']
-        self.assertEqual((data['role'], data['permissions']), ('Role 1', ['branches.view']))
+        data = self.call(self.person('staff.view'), 'get', 'auth/me').json()['data']
+        self.assertEqual((data['role'], data['permissions']), ('Role 1', ['staff.view']))
         data = self.call(self.owner, 'get', 'auth/me').json()['data']
         self.assertIn('roles.delete', data['permissions'])
 
     def test_manage_roles(self):
-        res = self.call(self.owner, 'post', 'roles', name='Tutor', permissions=['batches.edit'])
+        res = self.call(self.owner, 'post', 'roles', name='Tutor', permissions=['staff.edit'])
         data = res.json()['data']
-        self.assertEqual(data['permissions'], ['batches.edit'])
-        res = self.call(self.owner, 'put', f"roles/{data['id']}", name='Tutor', permissions=['batches.view'])
-        self.assertEqual(res.json()['data']['permissions'], ['batches.view'])
+        self.assertEqual(data['permissions'], ['staff.edit'])
+        res = self.call(self.owner, 'put', f"roles/{data['id']}", name='Tutor', permissions=['staff.view'])
+        self.assertEqual(res.json()['data']['permissions'], ['staff.view'])
         self.assertEqual(self.call(self.owner, 'post', 'roles', name='TUTOR').status_code, 400)
 
         User.objects.create_user('t@example.com', 'T', PASSWORD, role_id=data['id'])

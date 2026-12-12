@@ -54,6 +54,13 @@ class MeOut(Schema):
     # the role's name
     role: Optional[str] = None
     permissions: List[str]
+    # leads a team, so decides its leave requests first
+    leads_team: bool = False
+
+    @staticmethod
+    def resolve_leads_team(user):
+        from teams.leading import leads_a_team
+        return leads_a_team(user)
 
     @staticmethod
     def resolve_email(user):

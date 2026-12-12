@@ -44,17 +44,28 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'core',
     'corsheaders',
+    'ninja_jwt',
     'ninja_jwt.token_blacklist',
     'accounts',
+    'branches',
+    'staff_setup',
+    'staff',
+    'holiday_calendar',
+    'notifications',
+    'leaves',
+    'attendance',
+    'teams',
+    'clients',
+    'projects',
 ]
 
 # Comma-separated origins allowed to call the API from a browser
 CORS_ALLOWED_ORIGINS = os.environ.get(
     'CORS_ALLOWED_ORIGINS',
-    'http://localhost:3000,http://admin.localtest.me:3000',
+    'http://localhost:3000,http://admin.localtest.me:3000,http://attendance.localhost:3000,http://client.localtest.me:3000',
 ).split(',')
 
-# Custom user: signs in with email, also stores a mobile number
+# Admin panel logins: email or phone number, with a role
 AUTH_USER_MODEL = 'accounts.User'
 
 MIDDLEWARE = [
@@ -89,6 +100,8 @@ TEMPLATES = [
 WSGI_APPLICATION = 'menisoft_backend.wsgi.application'
 
 ASGI_APPLICATION = 'menisoft_backend.asgi.application'
+# live notifications over websockets; one server process, so memory is enough
+CHANNEL_LAYERS = {'default': {'BACKEND': 'channels.layers.InMemoryChannelLayer'}}
 
 
 # Database
@@ -139,7 +152,8 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+# attendance counts days in office time
+TIME_ZONE = 'Asia/Kolkata'
 
 USE_I18N = True
 
@@ -161,6 +175,10 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 # Media files (user uploads)
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+# Staff documents and photos. In production do not serve MEDIA_ROOT by URL: they are private.
+PRIVATE_MEDIA_ROOT = MEDIA_ROOT
+# load the face models as the server starts, so no check-in waits for them
+FACE_WARM_UP = os.environ.get('FACE_WARM_UP', 'True') == 'True'
 
 # Logging
 # Console output always; rotating file output under logs/.
