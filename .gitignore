@@ -11,6 +11,10 @@ staticfiles/
 logs/
 *.log
 
+# Migrations: each machine makes its own; the packages stay
+*/migrations/*.py
+!*/migrations/__init__.py
+
 # Environment
 .env
 
