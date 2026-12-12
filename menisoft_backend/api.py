@@ -19,6 +19,8 @@ from notifications.views import router as notifications_router
 from projects.views import router as projects_router
 from staff.views import router as staff_router
 from staff_setup.views import router as staff_setup_router
+from tasks.portal_views import router as portal_tasks_router
+from tasks.views import router as tasks_router
 from teams.views import router as teams_router
 
 api_v1 = NinjaAPI(
@@ -42,8 +44,10 @@ api_v1.add_router("/leave-policy", leave_policy_router)
 api_v1.add_router("/notifications", notifications_router)
 api_v1.add_router("/clients", clients_router)
 api_v1.add_router("/projects", projects_router)
+api_v1.add_router("/tasks", tasks_router)
 api_v1.add_router("/teams", teams_router)
 api_v1.add_router("/portal", portal_router)
+api_v1.add_router("/portal", portal_tasks_router)
 
 
 @api_v1.exception_handler(ValidationError)

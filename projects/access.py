@@ -1,16 +1,18 @@
-"""Who may open a project: anyone with projects.view, and the people on its team."""
+"""Who may open a project: anyone with projects.view, its manager and the people on its team."""
 
 from accounts.access import Allow, Forbidden
-from projects.models import ProjectMember
+from projects.models import Project, ProjectMember
 
 
 def is_member(user, project_id):
     staff = getattr(user, "staff_member", None)
-    return bool(staff) and ProjectMember.objects.filter(project_id=project_id, staff=staff).exists()
+    return bool(staff) and (
+        ProjectMember.objects.filter(project_id=project_id, staff=staff).exists()
+        or Project.objects.filter(pk=project_id, lead=staff).exists())
 
 
 class ProjectViewer(Allow):
-    """projects.view, or being on the team of the project in the URL."""
+    """projects.view, or running or being on the team of the project in the URL."""
 
     def __init__(self):
         super().__init__("projects.view")

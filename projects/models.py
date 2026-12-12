@@ -37,6 +37,8 @@ class Project(models.Model):
     # the project manager at Menisoft
     lead = models.ForeignKey(
         'staff.StaffMember', on_delete=models.SET_NULL, null=True, blank=True, related_name='led_projects')
+    # the number its newest task took: 12 for SUD-12
+    last_task_number = models.PositiveIntegerField(default=0, editable=False)
     # off: archived, out of every list and the portal
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)

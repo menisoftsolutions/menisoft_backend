@@ -1,7 +1,7 @@
 """Projects, each for one client."""
 
 from django.db import IntegrityError, transaction
-from django.db.models import Count
+from django.db.models import Count, Q
 from ninja import Query, Router
 
 from ninja_jwt.authentication import JWTAuth
@@ -71,9 +71,12 @@ def list_projects(request, params: Query[ProjectListParams]):
 # before the /{project_id} routes; anyone signed in, as it only lists their own
 @router.get("/mine", auth=JWTAuth(), response={200: ProjectListOut})
 def my_projects(request):
-    """The active projects the signed-in person works on."""
+    """The active projects the signed-in person runs or works on."""
     staff = getattr(request.auth, "staff_member", None)
-    projects = _projects().filter(members__staff=staff, is_active=True).distinct() if staff else Project.objects.none()
+    if staff is None:
+        return 200, success("Your projects fetched.", [])
+    theirs = Project.objects.filter(Q(members__staff=staff) | Q(lead=staff))
+    projects = _projects().filter(pk__in=theirs, is_active=True)
     return 200, success("Your projects fetched.", list(projects))
 
 

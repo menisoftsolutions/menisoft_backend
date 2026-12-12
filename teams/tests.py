@@ -147,7 +147,8 @@ class ProjectMemberTests(TeamTestCase):
         token = self.client.post('/api/v1/portal/auth/login', {'email_or_phone': '9000000201', 'password': 'Blue-kite-77'},
                                  content_type='application/json').json()['data']['access_token']
         res = self.client.get(f'/api/v1/portal/projects/{self.sud.pk}', HTTP_AUTHORIZATION=f'Bearer {token}')
-        self.assertEqual(res.json()['data']['team'], [{'name': 'Arun', 'designation': 'Software Developer'}])
+        self.assertEqual(res.json()['data']['team'], [{
+            'id': self.people['Arun'].pk, 'name': 'Arun', 'designation': 'Software Developer', 'photo': None, 'teams': []}])
 
     def test_the_project_team_takes_its_own_permission(self):
         team = self.call('post', 'teams', name='Web', member_ids=self.ids('Priya')).json()['data']

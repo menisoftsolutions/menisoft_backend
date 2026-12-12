@@ -29,6 +29,10 @@ EXTRA = {
     'staff.login': ('Staff', 'Give and remove logins'),
     'clients.login': ('Clients', 'Give and remove portal logins'),
     'projects.team': ('Projects', 'Add and remove team'),
+    # Those on a project work on its tasks with none of these.
+    'tasks.view': ('Tasks', 'View all'),
+    'tasks.edit': ('Tasks', 'Edit and finish any'),
+    'tasks.delete': ('Tasks', 'Delete'),
     # one policy for the company: it is only seen and changed
     'leave_policy.view': ('Leave policy', 'View'),
     'leave_policy.edit': ('Leave policy', 'Edit'),

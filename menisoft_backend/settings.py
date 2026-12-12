@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     'teams',
     'clients',
     'projects',
+    'tasks',
 ]
 
 # Comma-separated origins allowed to call the API from a browser

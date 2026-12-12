@@ -36,6 +36,13 @@ class PasswordIn(Schema):
     confirm_password: str
 
 
+def _person(staff):
+    return {
+        'id': staff.pk, 'name': staff.full_name, 'designation': staff.job_title.name, 'photo': staff.photo_name,
+        'teams': [team.name for team in staff.teams.all() if team.is_active],
+    }
+
+
 class PortalProjectOut(Schema):
     id: int
     name: str
@@ -47,10 +54,12 @@ class PortalProjectOut(Schema):
     description: str
     start_date: Optional[datetime.date] = None
     deadline: Optional[datetime.date] = None
-    # who at Menisoft runs it
-    manager: Optional[str] = None
-    # the Menisoft people on it: names and designations only
+    # who at Menisoft runs it, the one person whose phone and email they get
+    manager: Optional[dict] = None
+    # the Menisoft people on it, with nothing more than this about them
     team: List[dict] = []
+    # those same people by team, each led by one of them; someone may be in more than one
+    teams: List[dict] = []
 
     @staticmethod
     def resolve_kind_labels(project):
@@ -62,13 +71,25 @@ class PortalProjectOut(Schema):
 
     @staticmethod
     def resolve_manager(project):
-        return project.lead.full_name if project.lead else None
+        lead = project.lead
+        return {**_person(lead), 'phone': lead.phone, 'email': lead.email} if lead and lead.is_active else None
+
+    @staticmethod
+    def resolve_teams(project):
+        from tasks.access import teams_on
+
+        on_it = set(project.members.filter(staff__is_active=True).values_list('staff_id', flat=True))
+        return [
+            {'id': team.pk, 'name': team.name, 'description': team.description, 'lead_id': team.lead_id,
+             'member_ids': [staff.pk for staff in team.members.all() if staff.pk in on_it]}
+            for team in teams_on(project).prefetch_related('members')
+        ]
 
     @staticmethod
     def resolve_team(project):
         return [
-            {'name': m.staff.full_name, 'designation': m.staff.job_title.name}
-            for m in project.members.select_related('staff__job_title').filter(staff__is_active=True)
+            _person(m.staff) for m in project.members.select_related(
+                'staff__job_title').prefetch_related('staff__teams').filter(staff__is_active=True)
         ]
 
 
@@ -88,7 +109,7 @@ class PortalMeOut(Schema):
 
     @staticmethod
     def resolve_projects(contact):
-        return list(contact.visible_projects().select_related('lead'))
+        return list(contact.visible_projects().select_related('lead__job_title'))
 
 
 def _find(value):
@@ -135,7 +156,7 @@ def me(request):
 
 @router.get("/projects/{int:project_id}", response={200: dict, 404: dict})
 def project(request, project_id: int):
-    found = request.auth.visible_projects().select_related("lead").filter(pk=project_id).first()
+    found = request.auth.visible_projects().select_related("lead__job_title").filter(pk=project_id).first()
     if found is None:
         return 404, error("Project not found.")
     return 200, success("Project fetched.", PortalProjectOut.from_orm(found).dict())
