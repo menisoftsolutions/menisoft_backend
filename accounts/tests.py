@@ -324,8 +324,8 @@ class RoleTests(TestCase):
     def test_every_endpoint_names_a_permission(self):
         from menisoft_backend.api import api_v1
         for prefix, router in api_v1._routers:
-            # anyone signed in: their own leave requests, and their own bell
-            if prefix.strip('/') in ('', 'auth', 'core', 'leave-requests', 'notifications', 'portal'):
+            # anyone signed in: their own leave requests, bell and overview
+            if prefix.strip('/') in ('', 'auth', 'core', 'leave-requests', 'notifications', 'overview', 'portal'):
                 continue
             for path, view in router.path_operations.items():
                 # their own attendance, for anyone with their face, and where they stand
