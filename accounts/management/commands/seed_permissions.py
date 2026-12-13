@@ -40,6 +40,8 @@ EXTRA = {
     # A team lead sees their own team's without view all, and decides only those without it.
     'leave_approvals.view': ('Leave approvals', 'View all'),
     'leave_approvals.approve': ('Leave approvals', 'Approve and reject'),
+    'salary.view': ('Salary', 'See salaries and payslips'),
+    'salary.edit': ('Salary', 'Set salaries and change payslips'),
 }
 
 

@@ -18,6 +18,7 @@ from leaves.views import router as leave_requests_router
 from notifications.views import router as notifications_router
 from overview.views import router as overview_router
 from projects.views import router as projects_router
+from salary.views import router as salary_router
 from staff.views import router as staff_router
 from staff_setup.views import router as staff_setup_router
 from tasks.portal_views import router as portal_tasks_router
@@ -40,6 +41,7 @@ api_v1.add_router("/staff-setup", staff_setup_router)
 api_v1.add_router("/staff", staff_router)
 api_v1.add_router("/attendance", attendance_router)
 api_v1.add_router("/holidays", holidays_router)
+api_v1.add_router("/salary", salary_router)
 api_v1.add_router("/leave-requests", leave_requests_router)
 api_v1.add_router("/leave-approvals", leave_approvals_router)
 api_v1.add_router("/leave-policy", leave_policy_router)

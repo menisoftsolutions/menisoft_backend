@@ -28,6 +28,7 @@ notifications/           # in-app notifications, pushed live over a websocket (c
 clients/                 # client companies, their people and client portal logins (/api/v1/portal/*)
 projects/                # projects per client, with a short key (KAV) for issue numbers, and the staff on each
 teams/                   # groups of staff (Development, Design…); a whole team can be added to a project
+salary/                  # pay details per staff member and monthly payslips (manage.py recalculate_payslips, seed_salary_sample)
 core/                    # example app — copy this layout for new apps
     models.py
     schemas.py           # Ninja Schema request/response bodies
@@ -52,6 +53,25 @@ python manage.py migrate
 python manage.py createsuperuser
 python manage.py runserver
 ```
+
+To populate a local database with fictional sample records for every Menisoft app model, run:
+
+```bash
+python manage.py seed_demo_data
+```
+
+The command is safe to rerun and does not remove existing data. Demo logins use the password
+`DemoPass123!` by default; pass `--password` to choose another password for accounts created
+by the command. Do not use demo data or its default password in production.
+
+To see salary management with sample staff, salaries, attendance and last month's payslips:
+
+```bash
+python manage.py seed_salary_sample            # running it again makes them afresh
+python manage.py seed_salary_sample --remove   # takes out only what it made
+```
+
+It works only with `DEBUG=True`.
 
 ## Docker
 

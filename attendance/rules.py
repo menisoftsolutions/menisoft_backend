@@ -280,19 +280,27 @@ def months_of(members, year, month):
     return months
 
 
+def _payable(day, today):
+    """How much of the day is payable: 0 to 1."""
+    if day['check_in'] and day['check_out']:
+        return 0.5 if day['status'] == Attendance.Status.HALF_DAY else 1
+    # today they may still check out
+    return 0.5 if day['check_in'] and day['date'] < today else 0
+
+
 def month_of(staff, year, month):
     """Their calendar for a month, a dict for each day, and what it adds up to.
 
     Working days are the days that are not holidays. A day is payable once they have both
-    checked in and out on it, holiday or not, and a half day pays half."""
+    checked in and out on it, holiday or not, and a half day pays half. A check-in with no
+    check-out pays half a day, once the day is over."""
     days = months_of([staff], year, month)[staff.pk]
     holidays = sum(1 for d in days if d['holiday'])
+    today = timezone.localdate()
     return {
         'days': days,
         'working_days': len(days) - holidays,
-        'payable_days': sum(
-            0.5 if d['status'] == Attendance.Status.HALF_DAY else 1
-            for d in days if d['check_in'] and d['check_out']),
+        'payable_days': sum(_payable(d, today) for d in days),
         # the red check-ins, and days the office marked late without a time
         'late_count': sum(
             1 for d in days if d['check_in_mark'] == 'late'

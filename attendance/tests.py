@@ -655,11 +655,11 @@ class AttendanceTests(TestCase):
         self.assertEqual(
             [days[n]['status'] for n in (16, 17, 19)], ['permission', 'half_day', 'casual'])
         self.assertEqual([days[n]['work_from_home'] for n in (19, 20)], [False, True])
-        # 5 Sundays (Deepavali is one) and the 26th; days 3, 4, 5, 15, 16, 18, 20 in full and the
-        # half day of the 17th; late: 5, 18, 21
+        # 5 Sundays (Deepavali is one) and the 26th; days 3, 4, 5, 15, 16, 18, 20 in full, half for
+        # the half day of the 17th and for the 6th with no check-out; late: 5, 18, 21
         self.assertEqual(
             {k: data[k] for k in ('holiday_count', 'working_days', 'payable_days', 'late_count')},
-            {'holiday_count': 6, 'working_days': 24, 'payable_days': 7.5, 'late_count': 3})
+            {'holiday_count': 6, 'working_days': 24, 'payable_days': 8, 'late_count': 3})
 
         # the same as the day's list says, day by day
         staff = StaffMember.objects.filter(pk=self.staff.pk)
@@ -667,6 +667,16 @@ class AttendanceTests(TestCase):
             day = datetime.date(2026, 11, number)
             row = with_day_status(staff, day).get()
             self.assertEqual((shown['status'], shown['work_from_home']), (row.day_status, row.work_from_home), day)
+
+    def test_a_check_in_with_no_check_out_is_not_counted_until_the_day_is_over(self):
+        today = timezone.localdate()
+        record = Attendance.objects.create(
+            staff=self.staff, date=today, status='present', mode='face', branch=self.erode,
+            check_in=timezone.now())
+        self.assertEqual(self.month(today.year, today.month).json()['data']['payable_days'], 0)
+        record.check_out = timezone.now()
+        record.save()
+        self.assertEqual(self.month(today.year, today.month).json()['data']['payable_days'], 1)
 
     def test_the_board_has_a_month_for_each_of_them(self):
         StaffMember.objects.filter(pk=self.staff.pk).update(
